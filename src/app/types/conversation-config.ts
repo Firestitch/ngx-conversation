@@ -25,6 +25,12 @@ export interface ConversationConfig {
   conversationParticipantsGet: (conversation: Conversation, query?: any, config?: RequestConfig) => Observable<{ conversationParticipants: ConversationParticipant[]; paging?: any }>;
   conversationParticipantSave: (conversation: Conversation, conversationParticipant: ConversationParticipant, config?: RequestConfig) => Observable<ConversationParticipant>;
   conversationParticipantAdd: (conversation: Conversation, data: any, config?: RequestConfig) => Observable<any>;
+  /**
+   * Join Conversation: the signed-in account adds itself to a thread it takes
+   * no part in. Left out, the pane adds it through conversationParticipantAdd
+   * by its account id.
+   */
+  conversationJoin?: (conversation: Conversation, config?: RequestConfig) => Observable<any>;
   conversationParticipantSession: (conversation: Conversation, config?: RequestConfig) => Observable<ConversationParticipant>;
   conversationParticipantDelete: (conversation: Conversation, conversationParticipant: ConversationParticipant, config?: RequestConfig) => Observable<ConversationParticipant>;
   conversationParticipantBulk: (conversation: Conversation, data: any, config?: RequestConfig) => Observable<any>;

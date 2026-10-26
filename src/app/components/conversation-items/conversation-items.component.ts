@@ -123,16 +123,24 @@ export class ConversationItemsComponent implements OnInit, OnChanges, OnDestroy 
    * Keyed on the id rather than the object. The pane replaces the row it was
    * handed with the fuller conversation the API returns, and that is the same
    * thread — reloading on it would cost a second read of every thread opened.
+   *
+   * The caller's participant row arriving (opening a thread they take part
+   * in, or joining one) moves their read marker up to what the thread already
+   * holds, the read held back while they had no row in it.
    */
   public ngOnChanges(changes: SimpleChanges): void {
     const conversation = changes.conversation;
 
-    if (!conversation || conversation.firstChange) {
-      return;
+    if (
+      conversation
+      && !conversation.firstChange
+      && conversation.previousValue?.id !== conversation.currentValue?.id
+    ) {
+      this.reload();
     }
 
-    if (conversation.previousValue?.id !== conversation.currentValue?.id) {
-      this.reload();
+    if (changes.sessionConversationParticipant) {
+      this._markRead();
     }
   }
 
@@ -357,24 +365,43 @@ export class ConversationItemsComponent implements OnInit, OnChanges, OnDestroy 
             ...newConversationItems,
             ...this.conversationItems,
           ];
-  
-          const lastConversationItem = this.conversationItems[0];
 
-          // Compared by id, not by identity. Every load maps its rows into new
-          // objects, so an identity check is never equal and marks the thread
-          // read after every single load — including the loads that a read
-          // itself caused, because marking read announces the conversation
-          // changed. That is a write loop the server keeps feeding.
-          if (lastConversationItem && lastConversationItem.id !== this.lastConversationItem?.id) {
-            this.conversationService.conversationConfig
-              .conversationRead(this.conversation, lastConversationItem)
-              .subscribe();
-          }
-  
-          this.lastConversationItem = lastConversationItem;
+          this._markRead();
           this._cdRef.markForCheck();
         }),
       );
+  }
+
+  /**
+   * Move the caller's read marker up to the newest item the thread holds.
+   *
+   * Only a participant has a marker. Somebody reading a thread they take no
+   * part in (a conversation admin opening a client's thread) has no row in it,
+   * and the server refuses the read rather than make one, so it waits: the
+   * newest item is not recorded as read, and the read goes out once the pane
+   * hands this the caller's row (ngOnChanges), after they join.
+   *
+   * Compared by id, not by identity. Every load maps its rows into new
+   * objects, so an identity check is never equal and marks the thread read
+   * after every single load — including the loads that a read itself caused,
+   * because marking read announces the conversation changed. That is a write
+   * loop the server keeps feeding.
+   */
+  private _markRead(): void {
+    const lastConversationItem = this.conversationItems[0];
+
+    if (
+      !this.sessionConversationParticipant
+      || !lastConversationItem
+      || lastConversationItem.id === this.lastConversationItem?.id
+    ) {
+      return;
+    }
+
+    this.lastConversationItem = lastConversationItem;
+    this.conversationService.conversationConfig
+      .conversationRead(this.conversation, lastConversationItem)
+      .subscribe();
   }
 
 }

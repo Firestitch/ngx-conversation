@@ -133,6 +133,13 @@ export class ConversationPaneComponent implements OnDestroy, OnChanges, OnInit {
 
   public ngOnChanges(changes: SimpleChanges): void {
     if (changes.conversation) {
+      // The caller's row in the conversation being left is not a row in this
+      // one. Held until this one's own arrives, the thread would take the
+      // caller for a participant here and move a read marker they do not have.
+      if (changes.conversation.previousValue?.id !== changes.conversation.currentValue?.id) {
+        this.sessionConversationParticipant = null;
+      }
+
       this.loadConversation(this.conversation);
     }
   }
@@ -265,9 +272,16 @@ export class ConversationPaneComponent implements OnDestroy, OnChanges, OnInit {
   }
 
   public conversationJoin() {
-    this.conversationConfig.conversationParticipantAdd(this.conversation, {
-      accountIds: [this.account.id],
-    })
+    // An application with a join of its own takes it: adding accounts by id
+    // can ask more of the caller than joining does (reading the accounts
+    // added, its own among them).
+    const join$ = this.conversationConfig.conversationJoin ?
+      this.conversationConfig.conversationJoin(this.conversation) :
+      this.conversationConfig.conversationParticipantAdd(this.conversation, {
+        accountIds: [this.account.id],
+      });
+
+    join$
       .pipe(
         switchMap(() => this.loadConversation$(this.conversation)),
       )
