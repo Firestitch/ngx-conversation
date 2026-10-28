@@ -48,7 +48,7 @@
     "@firestitch/chip": "^18.0.61",
     "@firestitch/clear": "^18.0.15",
     "@firestitch/common": "^18.0.17",
-    "@firestitch/component-tools": "^18.0.17",
+    "@firestitch/component-tools": "^18.0.18",
     "@firestitch/core": "^18.0.1",
     "@firestitch/country": "^18.0.3",
     "@firestitch/date": "^18.0.12",
@@ -85,12 +85,12 @@
     "@firestitch/tabs": "^18.0.18",
     "@firestitch/upload": "^18.0.2",
     "@firestitch/web-socket": "^18.0.1",
+    "froala-editor": "^4.6.2",
     "hammerjs": "^2.0.8",
     "lodash-es": "^4.17.15",
     "rxjs": "^7.5.6",
     "typescript": "5.4.5",
-    "zone.js": "~0.14.10",
-    "froala-editor": "^4.6.2"
+    "zone.js": "~0.14.10"
   },
   "engines": {
     "node": ">=10.0.0"

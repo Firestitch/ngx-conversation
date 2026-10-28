@@ -52,12 +52,16 @@ $messageContainerSideMargin: 34px;
     }
 
     &.item-type-message {
+      // The 5px indent is padding inside a border-box row, never a margin:
+      // the row is 100% wide, so a margin pushes it 5px past the message and
+      // the date at its far end gets clipped
       .info {
         display: inline-flex;
         align-items: center;
         margin-top: 5px;
         margin-bottom: 2px;
-        margin-left: 5px;
+        padding-left: 5px;
+        box-sizing: border-box;
 
         app-conversation-participant {
           font-size: 95%;
