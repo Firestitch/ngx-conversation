@@ -294,7 +294,7 @@ export class ConversationItemsComponent implements OnInit, OnChanges, OnDestroy 
         conversationParticipantsReadCountNotCreator: true,
         conversationItemFiles: true,
         maxConversationItemId,
-        order: 'conversation_item_id,desc',
+        order: 'conversationItemId,desc',
       })
       .pipe(
         map((response) => {

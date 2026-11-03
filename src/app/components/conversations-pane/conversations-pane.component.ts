@@ -245,18 +245,12 @@ export class ConversationsPaneComponent implements OnInit, OnDestroy {
           label: 'Delete',
         },
       ],
-      sort: { value: 'recentMessage', direction: 'desc' },
+      sort: { value: 'messageDate', direction: 'desc' },
       sorts: [
-        { name: 'Recent message', value: 'recentMessage', direction: 'desc' },
+        { name: 'Recent message', value: 'messageDate', direction: 'desc' },
         { name: 'Activity', value: 'activityDate', direction: 'desc' },
       ],
       fetch: (query) => {
-        let order = 'unread,desc';
-
-        if(query.order) {
-          order += `;${query.order}`;
-        }
-
         query = {
           ...query,
           lastConversationItems: true,
@@ -270,7 +264,6 @@ export class ConversationsPaneComponent implements OnInit, OnDestroy {
           accountConversationRoles: true,
           conversationParticipantCounts: true,
           lastConversationItemFiles: true,
-          order,
         };
 
         switch (this.tab) {
